@@ -81,13 +81,13 @@ Future<Uint8List> _pixels(WidgetTester tester) async {
 // flutter test --enable-impeller --update-goldens test/render_test.dart
 void main() {
   testWidgets('the shelf at rest', (tester) async {
-    await _open(tester, scroll: 420);
+    await _open(tester);
     expect(tester.takeException(), isNull);
     await _picture('shelf');
   });
 
   testWidgets('the bar while it is held and dragged', (tester) async {
-    await _open(tester, scroll: 420);
+    await _open(tester);
     final finger = await tester.startGesture(
       tester.getCenter(find.text('Shelf')),
     );
@@ -105,23 +105,32 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('the kit page, and a capsule under a finger', (tester) async {
+  testWidgets('the kit page, and its glass pulled sideways and down', (
+    tester,
+  ) async {
     await _open(tester, tab: 'Kit');
-    expect(find.text('Wednesday'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await _picture('kit');
-    final finger = await tester.startGesture(
-      tester.getCenter(find.byIcon(Icons.mic_none_rounded)),
-    );
-    await tester.pump();
-    await finger.moveBy(const Offset(40, -30));
-    for (var i = 0; i < 30; i++) {
-      await tester.pump(const Duration(milliseconds: 16));
+    for (final (name, pull) in const [
+      ('kit_pulled_right', Offset(60, 0)),
+      ('kit_pulled_down', Offset(0, 60)),
+    ]) {
+      final finger = await tester.startGesture(
+        tester.getCenter(find.text('Wednesday')),
+      );
+      await tester.pump();
+      for (var i = 0; i < 10; i++) {
+        await finger.moveBy(pull / 10);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      for (var i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(tester.takeException(), isNull);
+      await _picture(name);
+      await finger.up();
+      await tester.pumpAndSettle();
     }
-    expect(tester.takeException(), isNull);
-    await _picture('kit_held');
-    await finger.up();
-    await tester.pumpAndSettle();
   });
 
   testWidgets('patterns', (tester) async {

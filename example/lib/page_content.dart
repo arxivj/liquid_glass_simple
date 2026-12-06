@@ -67,9 +67,14 @@ class PageContent extends StatelessWidget {
   /// The height of the status bar, which the page starts below.
   final double topInset;
 
+  /// Words keep a margin. Pictures run from edge to edge, so that glass
+  /// floating over the page always has a picture behind the whole of it.
+  static const _sideMargin = EdgeInsets.symmetric(horizontal: 20);
+
   static const _photos = [
     _Photo('chair_yellow', 'A chair for the corner', 'Sunday'),
-    _Photo('teapot_red', 'The red teapot', 'Saturday'),
+    _Photo('macarons', 'Four left by evening', 'Saturday'),
+    _Photo('teapot_red', 'The red teapot', 'Friday'),
     _Photo('sneakers_blue', 'Blue, and already muddy', 'Thursday'),
     _Photo('sunglasses', 'For a brighter month', 'Tuesday'),
     _Photo('mug_steam', 'First cup', 'Monday'),
@@ -98,14 +103,16 @@ class PageContent extends StatelessWidget {
           // Shelf and Night are the same photographs, so they keep their
           // place between them. Any other page starts from its top.
           key: ValueKey(_hasPhotos ? 'photographs' : page),
-          padding: EdgeInsets.fromLTRB(20, topInset + 22, 20, 160),
+          padding: EdgeInsets.only(top: topInset + 22, bottom: 160),
           children: [
             _Title(page: page, color: textColor),
             ...switch (page) {
               PlaygroundPage.patterns => [
                 for (final pattern in Pattern.values) _PatternCard(pattern),
               ],
-              PlaygroundPage.kit => [KitShowcase(glass: glass)],
+              PlaygroundPage.kit => [
+                Padding(padding: _sideMargin, child: KitShowcase(glass: glass)),
+              ],
               PlaygroundPage.shelf || PlaygroundPage.night => [
                 for (final photo in _photos)
                   _PhotoEntry(photo, textColor: textColor),
@@ -124,23 +131,26 @@ class _Title extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        page.title,
-        style: TextStyle(
-          fontSize: 54,
-          height: 0.98,
-          letterSpacing: -1.6,
-          fontWeight: FontWeight.w300,
-          color: color,
+  Widget build(BuildContext context) => Padding(
+    padding: PageContent._sideMargin,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          page.title,
+          style: TextStyle(
+            fontSize: 54,
+            height: 0.98,
+            letterSpacing: -1.6,
+            fontWeight: FontWeight.w300,
+            color: color,
+          ),
         ),
-      ),
-      const SizedBox(height: 10),
-      Text(page.hint, style: const TextStyle(fontSize: 15, color: quiet)),
-      const SizedBox(height: 22),
-    ],
+        const SizedBox(height: 10),
+        Text(page.hint, style: const TextStyle(fontSize: 15, color: quiet)),
+        const SizedBox(height: 22),
+      ],
+    ),
   );
 }
 
@@ -160,27 +170,32 @@ class _PhotoEntry extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      ClipRRect(
-        borderRadius: BorderRadius.circular(6),
-        child: AspectRatio(
-          aspectRatio: 4 / 3,
-          child: Image.asset('assets/${photo.file}.jpg', fit: BoxFit.cover),
+      AspectRatio(
+        aspectRatio: 4 / 3,
+        child: Image.asset('assets/${photo.file}.jpg', fit: BoxFit.cover),
+      ),
+      Padding(
+        padding: PageContent._sideMargin,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 12),
+            Text(
+              photo.title,
+              style: TextStyle(
+                fontSize: 26,
+                height: 1.1,
+                letterSpacing: -0.4,
+                fontWeight: FontWeight.w400,
+                color: textColor,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(photo.day, style: const TextStyle(fontSize: 13, color: quiet)),
+            const SizedBox(height: 30),
+          ],
         ),
       ),
-      const SizedBox(height: 12),
-      Text(
-        photo.title,
-        style: TextStyle(
-          fontSize: 26,
-          height: 1.1,
-          letterSpacing: -0.4,
-          fontWeight: FontWeight.w400,
-          color: textColor,
-        ),
-      ),
-      const SizedBox(height: 4),
-      Text(photo.day, style: const TextStyle(fontSize: 13, color: quiet)),
-      const SizedBox(height: 30),
     ],
   );
 }
@@ -192,12 +207,10 @@ class _PatternCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 16),
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(6),
-      child: SizedBox(
-        height: 240,
-        child: CustomPaint(painter: PatternPainter(pattern)),
-      ),
+    child: SizedBox(
+      height: 240,
+      width: double.infinity,
+      child: CustomPaint(painter: PatternPainter(pattern)),
     ),
   );
 }

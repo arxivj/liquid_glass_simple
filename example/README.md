@@ -76,3 +76,5 @@ glass settings live. Tap anywhere on the page to close it.
 | `lib/page_content.dart`, `patterns.dart` | The content that scrolls under the glass. |
 | `lib/palette.dart` | Colors. |
 | `integration_test/pictures_test.dart` | Takes pictures of the app on a device or a simulator. |
+
+The photos are CC0, from Wikimedia Commons.

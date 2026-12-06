@@ -54,6 +54,7 @@ class Playground extends StatefulWidget {
 class _PlaygroundState extends State<Playground> {
   static const _sideMargin = 18.0;
   static const _barHeight = 62.0;
+  static const _gapBesideBar = 12.0;
   static const _tuneButton = 46.0;
 
   var _page = PlaygroundPage.shelf;
@@ -127,9 +128,26 @@ class _PlaygroundState extends State<Playground> {
   void _closeTuning() => setState(() => _isTuning = false);
 
   /// The tab bar, with a dark button beside it.
-  Widget _buildBar() => Row(
+  ///
+  /// The bar comes last, so it is drawn over the button: held at the last
+  /// tab, the lens swells a little past the end of the bar, and it should
+  /// pass over the button, not under it.
+  Widget _buildBar() => Stack(
     children: [
-      Expanded(
+      Align(
+        alignment: Alignment.centerRight,
+        child: RoundGlassButton(
+          icon: Icons.add_rounded,
+          label: 'Add',
+          settings: LiquidGlassSettings.dark,
+          diameter: _barHeight,
+          iconSize: 28,
+          iconColor: Colors.white,
+          onPressed: () {},
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.only(right: _barHeight + _gapBesideBar),
         child: LiquidGlassTabBar(
           height: _barHeight,
           settings: _glass,
@@ -141,16 +159,6 @@ class _PlaygroundState extends State<Playground> {
               LiquidGlassTab(icon: Icon(page.icon), label: page.label),
           ],
         ),
-      ),
-      const SizedBox(width: 12),
-      RoundGlassButton(
-        icon: Icons.add_rounded,
-        label: 'Add',
-        settings: LiquidGlassSettings.dark,
-        diameter: _barHeight,
-        iconSize: 28,
-        iconColor: Colors.white,
-        onPressed: () {},
       ),
     ],
   );

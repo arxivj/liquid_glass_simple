@@ -1,36 +1,45 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_simple/liquid_glass_simple.dart';
 
 import 'palette.dart';
 import 'patterns.dart';
-import 'round_glass_button.dart';
 
-/// The Kit page: every glass widget in the package, each on a backdrop that
-/// shows it off.
+/// The Kit page: every glass widget in the package, one to a stage, each on
+/// a backdrop that shows it off.
+///
+/// Each stage holds exactly what the example for that widget in the README
+/// builds, so the clips there and the code under them agree.
 class KitShowcase extends StatelessWidget {
   const KitShowcase({super.key, required this.glass});
 
-  /// The glass the buttons and the capsules are made of.
+  /// The glass the pieces on the first two stages are made of.
   final LiquidGlassSettings glass;
 
   @override
   Widget build(BuildContext context) {
     final stages = [
       _Stage(
-        widgetName: 'LiquidGlassButton',
-        height: 160,
-        // A photograph: this is where the bend at the rim shows best.
-        backdrop: Image.asset('assets/teapot_red.jpg', fit: BoxFit.cover),
-        glass: _Buttons(glass: glass),
+        widgetName: 'LiquidGlass',
+        height: 190,
+        // Straight lines, and room all round: pull the glass any way and
+        // watch it stretch and the lines bend with it.
+        backdrop: const CustomPaint(painter: PatternPainter(Pattern.grid)),
+        glass: _SoftGlass(glass: glass),
       ),
       _Stage(
-        widgetName: 'LiquidGlass',
-        height: 120,
-        // Straight lines: pull a capsule and watch them lean with it.
-        backdrop: const CustomPaint(painter: PatternPainter(Pattern.grid)),
-        glass: _Capsules(glass: glass),
+        widgetName: 'LiquidGlassButton',
+        height: 150,
+        // A photograph: this is where the bend at the rim shows best.
+        backdrop: Image.asset('assets/teapot_red.jpg', fit: BoxFit.cover),
+        glass: LiquidGlassButton(
+          settings: glass,
+          semanticLabel: 'Save',
+          onPressed: () {},
+          child: const SizedBox.square(
+            dimension: 56,
+            child: Icon(Icons.check, color: ink),
+          ),
+        ),
       ),
       _Stage(
         widgetName: 'LiquidGlassSegmentedControl',
@@ -127,131 +136,25 @@ class _StageGlass extends StatelessWidget {
   );
 }
 
-/// Two round buttons and one with words on it.
-class _Buttons extends StatelessWidget {
-  const _Buttons({required this.glass});
+/// A piece of glass to play with: press it, pull it any way, let it go.
+class _SoftGlass extends StatelessWidget {
+  const _SoftGlass({required this.glass});
   final LiquidGlassSettings glass;
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      RoundGlassButton(
-        icon: Icons.chevron_left_rounded,
-        label: 'Back',
-        settings: glass,
-        iconSize: 26,
-        onPressed: () {},
+  Widget build(BuildContext context) => GestureDetector(
+    // The page is a list, and a pull up or down on something in a list
+    // scrolls the list. Taking that drag here keeps the page still, so the
+    // glass can be pulled in every direction.
+    onVerticalDragUpdate: (_) {},
+    child: LiquidGlass(
+      settings: glass,
+      interactive: true,
+      child: const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 28, vertical: 16),
+        child: Text('Wednesday', style: TextStyle(fontSize: 19, color: ink)),
       ),
-      const SizedBox(width: 12),
-      // A button is as large as its child, whatever the child is.
-      LiquidGlassButton(
-        settings: glass,
-        onPressed: () {},
-        child: const SizedBox(
-          height: 46,
-          child: Padding(
-            padding: EdgeInsets.only(left: 18, right: 12),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('Wednesday', style: TextStyle(fontSize: 17, color: ink)),
-                SizedBox(width: 4),
-                Icon(Icons.expand_more_rounded, size: 20, color: ink),
-              ],
-            ),
-          ),
-        ),
-      ),
-      const SizedBox(width: 12),
-      RoundGlassButton(
-        icon: Icons.favorite_border_rounded,
-        label: 'Favourite',
-        settings: glass,
-        onPressed: () {},
-      ),
-    ],
-  );
-}
-
-/// Two capsules, each one pane of glass with several things on it. Press a
-/// capsule anywhere and the whole of it swells, leans after the finger and
-/// settles.
-class _Capsules extends StatefulWidget {
-  const _Capsules({required this.glass});
-  final LiquidGlassSettings glass;
-
-  @override
-  State<_Capsules> createState() => _CapsulesState();
-}
-
-class _CapsulesState extends State<_Capsules> {
-  static const _height = 52.0;
-  static const _tools = [
-    Icons.photo_camera_outlined,
-    Icons.mic_none_rounded,
-    Icons.sell_outlined,
-  ];
-
-  var _day = 14;
-
-  void _stepDay(int by) =>
-      setState(() => _day = math.min(31, math.max(1, _day + by)));
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      LiquidGlass(
-        settings: widget.glass,
-        // No onTap needed: `interactive` alone makes it react to touch.
-        interactive: true,
-        child: SizedBox(
-          height: _height,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final tool in _tools)
-                  SizedBox(width: 44, child: Icon(tool, size: 22, color: ink)),
-              ],
-            ),
-          ),
-        ),
-      ),
-      const SizedBox(width: 28),
-      LiquidGlass(
-        settings: widget.glass,
-        interactive: true,
-        child: SizedBox(
-          height: _height,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                onPressed: () => _stepDay(-1),
-                icon: const Icon(Icons.chevron_left_rounded),
-                color: ink,
-              ),
-              SizedBox(
-                width: 26,
-                child: Text(
-                  '$_day',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 17, color: ink),
-                ),
-              ),
-              IconButton(
-                onPressed: () => _stepDay(1),
-                icon: const Icon(Icons.chevron_right_rounded),
-                color: ink,
-              ),
-            ],
-          ),
-        ),
-      ),
-    ],
+    ),
   );
 }
 
