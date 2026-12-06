@@ -1,0 +1,35 @@
+name: liquid_glass_simple
+description: "Liquid glass that reacts to touch: glass for any widget, plus a tab bar, segmented control, switch and slider built from it."
+version: 0.1.0
+repository: https://github.com/arxivj/liquid_glass_simple
+issue_tracker: https://github.com/arxivj/liquid_glass_simple/issues
+
+topics:
+  - liquid-glass
+  - glass
+  - ui
+  - widget
+  - shader
+
+screenshots:
+  - description: A glass tab bar. The selection lifts into a lens that follows a finger, and the button beside the bar melts into it.
+    path: doc/tab_bar.webp
+  - description: Every widget in the package, on the Kit page of the example app.
+    path: doc/kit.png
+
+environment:
+  sdk: ^3.7.0
+  flutter: ">=3.29.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ">=5.0.0 <7.0.0"
+
+flutter:
+  shaders:
+    - shaders/liquid_glass.frag
