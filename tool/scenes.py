@@ -1,43 +1,58 @@
 """The finger paths for the clips in the README. Coordinates are for a 1440 x 3120 screen."""
 from touch import tap
 
-# ---- The tab bar, on the Shelf page at its top ------------------------------
+# ---- The Shelf page at its top ----------------------------------------------
 Y = 2760                                   # the middle of the bar
-SHELF, PATTERNS, NIGHT, KIT = 207, 457, 706, 955
+SHELF, PATTERNS, NIGHT, KIT = 210, 457, 703, 950
 
-# Press, drag the lens to the far end and back, let go; then two far taps.
+# Press and drag the lens to the last tab, then on past the end of the bar,
+# over the button beside it, where it follows less and less. Throw it back:
+# the finger flicks left and lets go, and the lens flies home and is squeezed
+# against the end of the bar as it lands. Then two far taps.
+PAST_THE_END = 1400
 tab_bar = [('wait', 0.7),
-           ('down', SHELF, Y), ('hold', 0.6),
-           ('to', KIT, Y, 1.5), ('hold', 0.4),
-           ('to', SHELF, Y, 1.3), ('hold', 0.4), ('up',), ('wait', 1.3),
+           ('down', SHELF, Y), ('hold', 0.55),
+           ('to', KIT, Y, 1.2), ('hold', 0.2),
+           ('to', PAST_THE_END, Y, 0.7), ('hold', 0.6),
+           ('to', 300, Y, 0.16), ('up',), ('wait', 1.7),
            *tap(NIGHT, Y), ('wait', 1.5),
            *tap(SHELF, Y), ('wait', 1.4)]
 
-# ---- The Kit page at its top ------------------------------------------------
-# Pulls are level: a pull that drifts up or down inside a list also scrolls it.
-BUTTONS = 1014
-# Each button is pressed and let go where it is.
-buttons = [('wait', 0.6),
-           ('down', 300, BUTTONS), ('hold', 0.55), ('up',), ('wait', 0.8),
-           ('down', 720, BUTTONS), ('hold', 0.65), ('up',), ('wait', 0.8),
-           ('down', 1140, BUTTONS), ('hold', 0.55), ('up',), ('wait', 1.1)]
+# The page is pushed up and pulled back down under the bar.
+scroll = [('wait', 0.7),
+          ('down', 720, 1900), ('to', 720, 700, 1.6), ('hold', 0.5),
+          ('to', 720, 1900, 1.6), ('hold', 0.3), ('up',), ('wait', 1.0)]
 
-CAPSULES = 1704
-# Each capsule is pulled away from the other, then the day is stepped twice.
-capsules = [('wait', 0.6),
-            ('down', 438, CAPSULES), ('hold', 0.4), ('to', 250, CAPSULES, 0.55), ('hold', 0.2), ('up',), ('wait', 1.1),
-            *tap(1182, CAPSULES), ('wait', 0.45), *tap(1182, CAPSULES), ('wait', 0.6),
-            ('down', 1041, CAPSULES + 30), ('hold', 0.35), ('to', 1230, CAPSULES + 30, 0.5), ('hold', 0.15), ('up',),
-            ('wait', 1.1)]
+# ---- The Kit page at its top ------------------------------------------------
+GLASS = (720, 1072)                        # the middle of the glass that says Wednesday
+# Pulled to the right and let go, pulled down and let go, then led round in
+# one hold: left, up, right.
+glass = [('wait', 0.6),
+         ('down', *GLASS), ('hold', 0.35), ('to', 1020, 1072, 0.5), ('hold', 0.25), ('up',), ('wait', 0.9),
+         ('down', *GLASS), ('hold', 0.3), ('to', 720, 1330, 0.5), ('hold', 0.25), ('up',), ('wait', 0.9),
+         ('down', *GLASS), ('hold', 0.3), ('to', 420, 1072, 0.45), ('hold', 0.2),
+         ('to', 720, 830, 0.5), ('hold', 0.2), ('to', 1020, 1072, 0.5), ('hold', 0.2), ('up',), ('wait', 1.2)]
+
+BUTTON = (720, 1876)
+# Pressed and let go, pressed and leant on, then tapped.
+button = [('wait', 0.6),
+          ('down', *BUTTON), ('hold', 0.7), ('up',), ('wait', 0.9),
+          ('down', *BUTTON), ('hold', 0.3), ('to', 860, 1876, 0.4), ('hold', 0.25), ('up',), ('wait', 0.9),
+          *([('down', *BUTTON), ('hold', 0.07), ('up',)]), ('wait', 1.1)]
 
 # ---- The Kit page scrolled to its end ---------------------------------------
+SEGMENTS = 1732
+DAY, WEEK, MONTH = 412, 720, 1024
 segmented_control = [('wait', 0.6),
-                     ('down', 720, 1734), ('hold', 0.5), ('to', 1026, 1734, 0.6), ('hold', 0.25),
-                     ('to', 414, 1734, 1.0), ('hold', 0.35), ('up',), ('wait', 1.0),
-                     *tap(1026, 1734), ('wait', 1.3), *tap(720, 1734), ('wait', 1.2)]
+                     ('down', WEEK, SEGMENTS), ('hold', 0.5), ('to', MONTH, SEGMENTS, 0.6), ('hold', 0.25),
+                     ('to', DAY, SEGMENTS, 1.0), ('hold', 0.35), ('up',), ('wait', 1.0),
+                     *tap(MONTH, SEGMENTS), ('wait', 1.3), *tap(WEEK, SEGMENTS), ('wait', 1.2)]
 
+CONTROLS = 2280
 slider_switch = [('wait', 0.6),
-                 ('down', 495, 2280), ('hold', 0.45), ('to', 900, 2280, 0.9), ('hold', 0.3),
-                 ('to', 300, 2280, 1.0), ('hold', 0.25), ('to', 640, 2280, 0.6), ('hold', 0.2), ('up',), ('wait', 0.9),
-                 ('down', 1200, 2280), ('hold', 0.4), ('to', 1090, 2280, 0.5), ('hold', 0.15), ('up',), ('wait', 0.9),
-                 *tap(1161, 2280), ('wait', 1.2)]
+                 ('down', 492, CONTROLS), ('hold', 0.45), ('to', 900, CONTROLS, 0.9), ('hold', 0.3),
+                 ('to', 300, CONTROLS, 1.0), ('hold', 0.25), ('to', 640, CONTROLS, 0.6), ('hold', 0.2), ('up',),
+                 ('wait', 0.9),
+                 ('down', 1200, CONTROLS), ('hold', 0.4), ('to', 1090, CONTROLS, 0.5), ('hold', 0.15), ('up',),
+                 ('wait', 0.9),
+                 *tap(1160, CONTROLS), ('wait', 1.2)]

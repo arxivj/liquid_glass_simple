@@ -32,8 +32,9 @@ migrate_working_dir/
 
 # pub.dev shows the README's pictures from the repository, so the package
 # itself carries only the two that the package page lists as screenshots.
-doc/buttons.webp
-doc/capsules.webp
+doc/scroll.webp
+doc/glass.webp
+doc/button.webp
 doc/segmented_control.webp
 doc/slider_switch.webp
 

@@ -12,7 +12,7 @@ topics:
   - shader
 
 screenshots:
-  - description: A glass tab bar. The selection lifts into a lens that follows a finger.
+  - description: A glass tab bar. The lens follows a finger, stretches when thrown, and is squeezed as it lands.
     path: doc/tab_bar.webp
   - description: Every widget in the package, on the Kit page of the example app.
     path: doc/kit.png

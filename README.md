@@ -2,7 +2,18 @@
 
 Liquid glass for Flutter that reacts when you touch it.
 
-<img src="doc/tab_bar.webp" width="360" alt="A glass tab bar: the selection lifts into a lens that follows a finger">
+<p>
+  <img src="doc/tab_bar.webp" width="100%" alt="A glass tab bar: the lens is dragged past the end of the bar, thrown back, and lands squeezed against the other end">
+</p>
+<p>
+  <img src="doc/scroll.webp" width="32%" alt="Photos scrolling under the glass tab bar">
+  <img src="doc/glass.webp" width="32%" alt="A piece of glass pulled right, down and round, stretching each way">
+  <img src="doc/button.webp" width="32%" alt="A round glass button swelling and glowing as it is pressed">
+</p>
+<p>
+  <img src="doc/segmented_control.webp" width="48%" alt="A glass segmented control with a lens dragged across">
+  <img src="doc/slider_switch.webp" width="48%" alt="A slider and a switch whose thumbs turn into lenses while held">
+</p>
 
 Wrap any widget in `LiquidGlass` and it turns into a piece of glass. The
 edges bend whatever is behind them and catch a thin line of light. Press it
@@ -72,12 +83,13 @@ content it sits on top of.
 
 A piece of glass around its child. It's the same size as the child.
 
-<img src="doc/capsules.webp" width="360" alt="Two glass capsules over graph paper, swelling and leaning as a finger pulls them">
+<img src="doc/glass.webp" width="360" alt="A piece of glass over graph paper, stretching the way a finger pulls it and wobbling back">
 
 ```dart
 LiquidGlass(
+  interactive: true,
   child: Padding(
-    padding: EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+    padding: EdgeInsets.symmetric(horizontal: 28, vertical: 16),
     child: Text('Wednesday'),
   ),
 )
@@ -98,13 +110,13 @@ LiquidGlass(
 This is just `LiquidGlass` with an `onPressed`. It exists so that you find it
 when you go looking for a button.
 
-<img src="doc/buttons.webp" width="360" alt="Three glass buttons over a photo, each swelling and glowing as it is pressed">
+<img src="doc/button.webp" width="360" alt="A round glass button over a photo, swelling and glowing as it is pressed">
 
 ```dart
 LiquidGlassButton(
   onPressed: save,
   semanticLabel: 'Save',
-  child: const SizedBox.square(dimension: 48, child: Icon(Icons.check)),
+  child: const SizedBox.square(dimension: 56, child: Icon(Icons.check)),
 )
 ```
 
@@ -116,14 +128,21 @@ the whole bar swells slightly. The lens follows your finger and settles on
 the nearest tab when you let go. Tap a tab on the far side and the lens
 glides over to it.
 
+Pull the lens past the end of the bar and it follows less and less, like
+something on a rubber band. Throw it and it stretches on the way, then gets
+squeezed for a moment as it lands.
+
+<img src="doc/tab_bar.webp" width="360" alt="The lens of a glass tab bar pulled past the end of the bar and thrown back">
+
 ```dart
 LiquidGlassTabBar(
   currentIndex: index,
   onChanged: (i) => setState(() => index = i),
   tabs: const [
-    LiquidGlassTab(icon: Icon(Icons.home_outlined), label: 'Home'),
-    LiquidGlassTab(icon: Icon(Icons.search), label: 'Search'),
-    LiquidGlassTab(icon: Icon(Icons.person_outline), label: 'Me'),
+    LiquidGlassTab(icon: Icon(Icons.auto_stories_outlined), label: 'Shelf'),
+    LiquidGlassTab(icon: Icon(Icons.grid_view_rounded), label: 'Patterns'),
+    LiquidGlassTab(icon: Icon(Icons.nightlight_outlined), label: 'Night'),
+    LiquidGlassTab(icon: Icon(Icons.widgets_outlined), label: 'Kit'),
   ],
 )
 ```
