@@ -29,13 +29,6 @@ uniform vec4 uFinish;
 uniform vec4 uLight;
 // A finger on the glass: where (x, y), how bright, how far the glow reaches.
 uniform vec4 uTouch;
-// A second shape that is one piece of glass with the pane (a button beside a
-// bar): its centre (x, y) and half its width and height. All 0 without one.
-uniform vec4 uPartner;
-// The partner's corner radius; how many pixels of smoothing melt the two
-// together; and 1 when the shader has to soften the edge of the glass itself,
-// 0 when the clip round the pane does it.
-uniform vec4 uMeld;
 uniform sampler2D uBackdrop;
 
 out vec4 fragColor;
@@ -106,26 +99,7 @@ void main() {
   vec2 outward;
   float distanceFromEdge = depthInside(fromCentre, uPane.zw, uRim.x, outward);
 
-  // With a partner, the glass is both shapes together. Where their edges
-  // come within `meld` pixels of each other, the join is rounded off instead
-  // of meeting in a crease: a little is added to the depth there, most where
-  // the two are equally near, which fills the gap between them with a neck.
-  bool hasPartner = uPartner.z > 0.0;
-  if (hasPartner) {
-    vec2 partnerOutward;
-    float depthInPartner = depthInside(pixel - uPartner.xy, uPartner.zw, uMeld.x, partnerOutward);
-    float meld = uMeld.y;
-    float shareOfPane = distanceFromEdge >= depthInPartner ? 1.0 : 0.0;
-    float joined = max(distanceFromEdge, depthInPartner);
-    if (meld > 0.0) {
-      float nearBoth = max(meld - abs(distanceFromEdge - depthInPartner), 0.0) / meld;
-      joined += nearBoth * nearBoth * meld * 0.25;
-      shareOfPane = clamp(0.5 + 0.5 * (distanceFromEdge - depthInPartner) / meld, 0.0, 1.0);
-    }
-    outward = normalize(mix(partnerOutward, outward, shareOfPane));
-    distanceFromEdge = joined;
-  }
-
+  // The layer is clipped to the pane, and the clip keeps its edge smooth.
   // A pixel well outside the glass is left as it was.
   if (distanceFromEdge <= -1.5) {
     fragColor = vec4(backdropAt(pixel), 1.0);
@@ -197,12 +171,5 @@ void main() {
     color += vec3(uTouch.z * nearFinger);
   }
 
-  color = clamp(color, 0.0, 1.0);
-
-  // A single pane is clipped to its outline, and the clip keeps its edge
-  // smooth. A neck between two shapes has no such clip, so there the shader
-  // fades the glass out over the last pixel itself.
-  bool softensOwnEdge = uMeld.z > 0.0;
-  float coverage = softensOwnEdge ? clamp(distanceFromEdge + 0.5, 0.0, 1.0) : 1.0;
-  fragColor = vec4(mix(backdropAt(pixel), color, coverage), 1.0);
+  fragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
 }

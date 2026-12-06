@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/widgets.dart';
@@ -6,7 +5,6 @@ import 'package:flutter/widgets.dart';
 import '../liquid_glass.dart';
 import '../liquid_glass_settings.dart';
 import 'frame_loop.dart';
-import 'glass_outline.dart';
 import 'glass_surface.dart';
 import 'lens_motion.dart';
 import 'spring_value.dart';
@@ -17,10 +15,6 @@ import 'spring_value.dart';
 /// the selected cell sits on a quiet pill. Press the bar and the pill lifts
 /// into a clear lens while the whole bar swells a little. The lens follows
 /// the finger and settles on the nearest cell.
-///
-/// The bar can have an [accessory]: a round button beside it. The two are
-/// one piece of glass. They stand apart at rest, and melt together as the
-/// held bar swells towards the button.
 class LensBar extends StatefulWidget {
   const LensBar({
     super.key,
@@ -33,9 +27,6 @@ class LensBar extends StatefulWidget {
     required this.lensSettings,
     required this.pillColor,
     required this.pillInset,
-    this.accessory,
-    this.onAccessoryTap,
-    this.accessorySemanticLabel,
   }) : assert(cellCount > 1);
 
   final int cellCount;
@@ -52,10 +43,6 @@ class LensBar extends StatefulWidget {
   final Color pillColor;
   final double pillInset;
 
-  final Widget? accessory;
-  final VoidCallback? onAccessoryTap;
-  final String? accessorySemanticLabel;
-
   @override
   State<LensBar> createState() => _LensBarState();
 }
@@ -63,13 +50,6 @@ class LensBar extends StatefulWidget {
 class _LensBarState extends State<LensBar> with TickerProviderStateMixin {
   /// How much larger the bar is while it is held.
   static const _swellWhileHeld = 0.052;
-
-  /// A press adds about this many pixels all round the accessory.
-  static const _accessorySwellInPixels = 4.5;
-
-  /// The neck between the bar and its accessory is rounded off over this
-  /// many pixels, on top of whatever gap is left between them.
-  static const _neckSmoothing = 8.0;
 
   /// A finger that moves less than this has tapped, not dragged.
   static const _dragThreshold = 6.0;
@@ -79,7 +59,6 @@ class _LensBarState extends State<LensBar> with TickerProviderStateMixin {
 
   late final _lens = LensMotion(onTab: widget.currentIndex.toDouble());
   final _barPress = SpringValue(0); // 0 at rest, 1 held
-  final _accessoryPress = SpringValue(0);
   late final FrameLoop _frames;
   final _frame = ValueNotifier<int>(0);
 
@@ -181,25 +160,12 @@ class _LensBarState extends State<LensBar> with TickerProviderStateMixin {
     return cell;
   }
 
-  // ---- A finger on the accessory --------------------------------------------
-
-  void _pressAccessory() {
-    _accessoryPress.aim(1, SpringValue.quick);
-    _frames.wake();
-  }
-
-  void _releaseAccessory() {
-    _accessoryPress.aim(0, SpringValue.wobbly);
-    _frames.wake();
-  }
-
   // ---- The motion -----------------------------------------------------------
 
   bool _moveOn(double seconds) {
     final stillMoving = [
       _lens.step(seconds),
       _barPress.step(seconds),
-      _accessoryPress.step(seconds),
     ].contains(true);
     _lowerLensOnceItHasArrived();
     _frame.value++;
@@ -226,7 +192,6 @@ class _LensBarState extends State<LensBar> with TickerProviderStateMixin {
         height: widget.height,
         pillInset: widget.pillInset,
         cellCount: widget.cellCount,
-        hasAccessory: widget.accessory != null,
       );
       return SizedBox(
         width: _layout.width,
@@ -240,67 +205,31 @@ class _LensBarState extends State<LensBar> with TickerProviderStateMixin {
   );
 
   Widget _buildBar() {
-    // The bar wobbles as it settles, so its swell may run a little past
-    // either end.
-    final barScale = 1 + _swellWhileHeld * _barPress.value.clamp(-0.3, 1.3);
-    final accessoryScale =
-        1 +
-        _accessoryPress.value * _accessorySwellInPixels * 2 / _layout.height;
-    final accessory = widget.accessory;
-
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        // The glass: the bar, and its accessory if it has one, as one piece.
-        Positioned.fill(
-          child: GlassSurface(
-            settings: widget.settings,
-            radius: double.infinity,
-            sharesBackdrop: true,
-            outline: _layout.outline(
-              barScale: barScale,
-              accessoryScale: accessoryScale,
-              // The two melt together only as far as the bar is pressed.
-              meldAmount: _barPress.value.clamp(0.0, 1.0),
-              neckSmoothing: _neckSmoothing,
-              barScaleWhenHeld: 1 + _swellWhileHeld,
+    // The whole bar is glass. Held, it swells with everything on it, and it
+    // wobbles as it settles, so the swell may run a little past either end.
+    final scale = 1 + _swellWhileHeld * _barPress.value.clamp(-0.3, 1.3);
+    return Listener(
+      behavior: HitTestBehavior.opaque,
+      onPointerDown: _fingerDown,
+      onPointerMove: _fingerMoved,
+      onPointerUp: _fingerLifted,
+      onPointerCancel: _fingerLifted,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: GlassSurface(
+              settings: widget.settings,
+              radius: double.infinity,
+              sharesBackdrop: true,
+              outline: _layout.barOutline(scale: scale),
             ),
           ),
-        ),
-
-        // What lies on the bar swells with it.
-        Positioned.fromRect(
-          rect: _layout.barBox,
-          child: Listener(
-            behavior: HitTestBehavior.opaque,
-            onPointerDown: _fingerDown,
-            onPointerMove: _fingerMoved,
-            onPointerUp: _fingerLifted,
-            onPointerCancel: _fingerLifted,
-            child: Transform.scale(scale: barScale, child: _buildBarContent()),
+          Positioned.fill(
+            child: Transform.scale(scale: scale, child: _buildBarContent()),
           ),
-        ),
-
-        if (accessory != null)
-          Positioned.fromRect(
-            rect: _layout.accessoryBox,
-            child: Semantics(
-              button: true,
-              label: widget.accessorySemanticLabel,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTapDown: (_) => _pressAccessory(),
-                onTapUp: (_) => _releaseAccessory(),
-                onTapCancel: _releaseAccessory,
-                onTap: widget.onAccessoryTap,
-                child: Transform.scale(
-                  scale: accessoryScale,
-                  child: Center(child: accessory),
-                ),
-              ),
-            ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -349,43 +278,26 @@ class _BarLayout {
     required this.height,
     required this.pillInset,
     required this.cellCount,
-    required this.hasAccessory,
   });
 
   const _BarLayout.unmeasured()
     : width = 0,
       height = 0,
       pillInset = 0,
-      cellCount = 1,
-      hasAccessory = false;
+      cellCount = 1;
 
   /// How much wider than a cell, and taller than the bar, the lifted lens is.
   static const _lensWidthInCells = 1.27;
   static const _lensHeightInBars = 1.13;
 
-  /// The space between the bar and its accessory at rest.
-  static const _accessoryGap = 8.0;
-
-  /// The whole widget: the bar and, to its right, the accessory.
   final double width;
   final double height;
   final double pillInset;
   final int cellCount;
-  final bool hasAccessory;
-
-  /// The accessory is a circle as tall as the bar.
-  Rect get accessoryBox => Rect.fromLTWH(width - height, 0, height, height);
-
-  Rect get barBox => Rect.fromLTWH(
-    0,
-    0,
-    hasAccessory ? width - height - _accessoryGap : width,
-    height,
-  );
 
   /// The cells sit inside the bar by the pill's inset, so the pill on the
   /// first or the last cell nests in the bar's round end.
-  double get cellWidth => (barBox.width - pillInset * 2) / cellCount;
+  double get cellWidth => (width - pillInset * 2) / cellCount;
 
   /// Where along the cells the point [x] of the bar is: 0 at the middle of
   /// the first cell, 1 at the middle of the second.
@@ -409,35 +321,13 @@ class _BarLayout {
     );
   }
 
-  /// The outline of the glass: the bar, grown by [barScale] about its own
-  /// middle, and the accessory likewise.
-  GlassOutline outline({
-    required double barScale,
-    required double accessoryScale,
-    required double meldAmount,
-    required double neckSmoothing,
-    required double barScaleWhenHeld,
-  }) {
-    final bar = _capsule(barBox, barScale);
-    if (!hasAccessory) return GlassOutline(bar);
-    // Enough smoothing to bridge the gap that is left when the bar is fully
-    // grown, and then some for the neck itself.
-    final gapWhenHeld = math.max(
-      accessoryBox.left - _capsule(barBox, barScaleWhenHeld).right,
-      0.0,
-    );
-    return GlassOutline(
-      bar,
-      partner: _capsule(accessoryBox, accessoryScale),
-      meld: (gapWhenHeld * 2 + neckSmoothing) * meldAmount,
-    );
-  }
-
-  static RRect _capsule(Rect box, double scale) {
+  /// The outline of the bar's glass: a capsule, grown by [scale] about the
+  /// middle of the bar.
+  RRect barOutline({required double scale}) {
     final grown = Rect.fromCenter(
-      center: box.center,
-      width: box.width * scale,
-      height: box.height * scale,
+      center: Offset(width / 2, height / 2),
+      width: width * scale,
+      height: height * scale,
     );
     return RRect.fromRectAndRadius(grown, Radius.circular(grown.height / 2));
   }

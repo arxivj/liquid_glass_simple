@@ -8,11 +8,11 @@ os.makedirs(OUT, exist_ok=True)
 
 # name: (frames folder, crop box in phone pixels, seconds to skip at the start, seconds to drop at the end)
 CLIPS = {
-    'tab_bar': ('dock_frames', (0, 1880, 1440, 2990), 1.7, 0.3),
-    'buttons': ('buttons_level_frames', (0, 630, 1440, 1340), 1.7, 0.3),
-    'capsules': ('capsules_level_frames', (0, 1400, 1440, 2000), 1.7, 0.3),
-    'segmented_control': ('segments_frames', (0, 1440, 1440, 1990), 1.7, 0.3),
-    'slider_switch': ('sliders_frames', (0, 2020, 1440, 2500), 1.7, 0.3),
+    'tab_bar': ('tab_bar_frames', (0, 1880, 1440, 2990), 1.7, 0.3),
+    'buttons': ('buttons_frames', (0, 630, 1440, 1340), 1.7, 0.3),
+    'capsules': ('capsules_frames', (0, 1400, 1440, 2000), 1.7, 0.3),
+    'segmented_control': ('segmented_control_frames', (0, 1440, 1440, 1990), 1.7, 0.3),
+    'slider_switch': ('slider_switch_frames', (0, 2020, 1440, 2500), 1.7, 0.3),
 }
 WIDTH = 720
 

@@ -30,18 +30,6 @@ class LiquidGlassTab {
 /// settles on the nearest tab when released. Tap a tab on the far side and
 /// the lens glides over to it.
 ///
-/// Give it an [accessory] and a round button appears beside the bar, made of
-/// the same glass. The two stand apart at rest and melt together while the
-/// bar is held:
-///
-/// ```dart
-/// LiquidGlassTabBar(
-///   // ...
-///   accessory: const Icon(Icons.add),
-///   onAccessoryTap: () {},
-/// )
-/// ```
-///
 /// The bar fills the width it's given and is [height] tall.
 class LiquidGlassTabBar extends StatelessWidget {
   const LiquidGlassTabBar({
@@ -49,9 +37,6 @@ class LiquidGlassTabBar extends StatelessWidget {
     required this.tabs,
     required this.currentIndex,
     required this.onChanged,
-    this.accessory,
-    this.onAccessoryTap,
-    this.accessorySemanticLabel,
     this.height = 62,
     this.settings = LiquidGlassSettings.regular,
     this.lensSettings = LiquidGlassSettings.lens,
@@ -65,16 +50,6 @@ class LiquidGlassTabBar extends StatelessWidget {
   final List<LiquidGlassTab> tabs;
   final int currentIndex;
   final ValueChanged<int> onChanged;
-
-  /// What goes in the round button beside the bar, usually an icon. Leave it
-  /// out and there is no button.
-  final Widget? accessory;
-
-  /// Called when the accessory is tapped.
-  final VoidCallback? onAccessoryTap;
-
-  /// The label screen readers announce for the accessory.
-  final String? accessorySemanticLabel;
 
   final double height;
 
@@ -114,15 +89,6 @@ class LiquidGlassTabBar extends StatelessWidget {
     lensSettings: lensSettings,
     pillColor: pillColor,
     pillInset: pillInset,
-    accessory:
-        accessory == null
-            ? null
-            : IconTheme.merge(
-              data: IconThemeData(color: selectedColor, size: 26),
-              child: accessory!,
-            ),
-    onAccessoryTap: onAccessoryTap,
-    accessorySemanticLabel: accessorySemanticLabel,
   );
 }
 

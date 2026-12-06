@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_simple/liquid_glass_simple.dart';
-import 'package:liquid_glass_simple/src/internal/glass_outline.dart';
 import 'package:liquid_glass_simple/src/internal/glass_surface.dart';
 
 void main() {
@@ -132,10 +131,9 @@ void main() {
     expect(spread() / rest, closeTo(1.052, 0.004));
     // The glass under the tabs has grown by as much, about its middle.
     final glass = tester.widget<GlassSurface>(find.byType(GlassSurface).first);
-    expect(glass.outline!.body.width / 320, closeTo(1.052, 0.004));
+    expect(glass.outline!.width / 320, closeTo(1.052, 0.004));
     expect(
-      tester.getTopLeft(find.byType(LiquidGlassTabBar)) +
-          glass.outline!.body.center,
+      tester.getTopLeft(find.byType(LiquidGlassTabBar)) + glass.outline!.center,
       middle,
     );
     await gesture.up();
@@ -167,86 +165,5 @@ void main() {
     expect(later, lessThan(to - 4));
     await tester.pumpAndSettle();
     expect(picked, [3]);
-  });
-
-  group('with an accessory', () {
-    Future<List<String>> pumpWithAccessory(WidgetTester tester) async {
-      final events = <String>[];
-      await tester.pumpWidget(
-        Directionality(
-          textDirection: TextDirection.ltr,
-          child: Center(
-            child: SizedBox(
-              width: 320,
-              child: LiquidGlassTabBar(
-                currentIndex: 0,
-                onChanged: (index) => events.add('tab $index'),
-                tabs: const [
-                  LiquidGlassTab(icon: SizedBox(), label: 'One'),
-                  LiquidGlassTab(icon: SizedBox(), label: 'Two'),
-                ],
-                accessory: const Text('+'),
-                onAccessoryTap: () => events.add('accessory'),
-              ),
-            ),
-          ),
-        ),
-      );
-      return events;
-    }
-
-    GlassOutline outline(WidgetTester tester) =>
-        tester.widget<GlassSurface>(find.byType(GlassSurface).first).outline!;
-
-    testWidgets('the button sits beside the bar, as tall as the bar', (
-      tester,
-    ) async {
-      await pumpWithAccessory(tester);
-      final glass = outline(tester);
-      expect(glass.partner!.width, 62);
-      expect(glass.partner!.right, 320);
-      // Eight pixels apart, and not melted.
-      expect(glass.partner!.left - glass.body.right, 8);
-      expect(glass.meld, 0);
-    });
-
-    testWidgets('a tap on the button is the button\'s, not a tab\'s', (
-      tester,
-    ) async {
-      final events = await pumpWithAccessory(tester);
-      await tester.tap(find.text('+'));
-      await tester.pumpAndSettle();
-      expect(events, ['accessory']);
-    });
-
-    testWidgets('the bar and the button melt together while the bar is held', (
-      tester,
-    ) async {
-      await pumpWithAccessory(tester);
-      final finger = await tester.startGesture(
-        tester.getCenter(find.text('One')),
-      );
-      await tester.pump();
-      for (var i = 0; i < 40; i++) {
-        await tester.pump(const Duration(milliseconds: 16));
-      }
-      final held = outline(tester);
-      // The bar has grown towards the button and the gap between them is
-      // narrow enough for the smoothing to close.
-      final gap = held.partner!.left - held.body.right;
-      expect(gap, lessThan(8));
-      expect(gap, lessThan(held.meld / 2));
-      // The glass covers the middle of what is left of the gap.
-      final middleOfGap = Offset(
-        held.body.right + gap / 2,
-        held.body.center.dy,
-      );
-      expect(held.toPath().contains(middleOfGap), isTrue);
-
-      await finger.up();
-      await tester.pumpAndSettle();
-      expect(outline(tester).meld, 0);
-      expect(outline(tester).toPath().contains(const Offset(254, 31)), isFalse);
-    });
   });
 }

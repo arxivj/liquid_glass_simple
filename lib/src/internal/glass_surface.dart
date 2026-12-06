@@ -8,7 +8,6 @@ import 'package:flutter/widgets.dart';
 
 import '../liquid_glass_settings.dart';
 import 'finger_response.dart';
-import 'glass_outline.dart';
 import 'glass_shader.dart';
 
 /// One pane of glass: it paints the glass over whatever was painted before
@@ -30,9 +29,8 @@ class GlassSurface extends SingleChildRenderObjectWidget {
   final double radius;
 
   /// The outline of the glass, in the widget's own coordinates, when it is
-  /// not simply the widget's box: a bar that swells past its box, or a bar
-  /// and a button that melt together.
-  final GlassOutline? outline;
+  /// not simply the widget's box: a bar that swells past its box.
+  final RRect? outline;
 
   /// Whether the pane reads the copy of the screen that the nearest
   /// [BackdropGroup] took, instead of taking one of its own.
@@ -73,7 +71,7 @@ class RenderGlassSurface extends RenderProxyBox {
     required LiquidGlassSettings settings,
     required double radius,
     required double devicePixelRatio,
-    GlassOutline? outline,
+    RRect? outline,
     BackdropKey? sharedBackdrop,
     ValueListenable<TouchOnGlass>? touch,
   }) : _settings = settings,
@@ -100,8 +98,8 @@ class RenderGlassSurface extends RenderProxyBox {
   }
 
   /// Null for a pane that is simply this box.
-  GlassOutline? _outline;
-  set outline(GlassOutline? value) {
+  RRect? _outline;
+  set outline(RRect? value) {
     if (value == _outline) return;
     _outline = value;
     markNeedsPaint();
@@ -167,14 +165,12 @@ class RenderGlassSurface extends RenderProxyBox {
   /// The outline of the glass: the one it was given, or else its own box
   /// with rounded corners. A radius of more than half the shorter side asks
   /// for a capsule.
-  GlassOutline get _outlineOrOwnBox =>
+  RRect get _outlineOrOwnBox =>
       _outline ??
-      GlassOutline(
-        RRect.fromRectAndRadius(
-          Offset.zero & size,
-          Radius.circular(
-            math.min(_radius, math.min(size.width, size.height) / 2),
-          ),
+      RRect.fromRectAndRadius(
+        Offset.zero & size,
+        Radius.circular(
+          math.min(_radius, math.min(size.width, size.height) / 2),
         ),
       );
 
@@ -190,39 +186,20 @@ class RenderGlassSurface extends RenderProxyBox {
     final filter = shader == null ? _plainFrost : _refraction(shader, outline);
     final content = shader == null ? _paintVeilThenChild : super.paint;
 
-    void paintGlass(PaintingContext context, Offset offset) {
+    // The glass is clipped to its outline, not to its box. Under a
+    // BackdropGroup the copy of the screen is older than this pane's own
+    // shadow, so repainting the corners of the box from that copy would wipe
+    // the shadow off them.
+    layer = context.pushClipRRect(true, offset, outline.outerRect, outline, (
+      context,
+      offset,
+    ) {
       final backdrop = _backdropLayer.layer ??= BackdropFilterLayer();
       backdrop
         ..filter = filter
         ..backdropKey = _sharedBackdrop;
       context.pushLayer(backdrop, content, offset);
-    }
-
-    // The glass is clipped to its outline, not to its box. Under a
-    // BackdropGroup the copy of the screen is older than this pane's own
-    // shadow, so repainting the corners of the box from that copy would wipe
-    // the shadow off them.
-    if (outline.hasPartner) {
-      // The shader draws the edge of a melted shape itself, so the clip
-      // stands a pixel clear of it.
-      layer = context.pushClipPath(
-        true,
-        offset,
-        outline.bounds.inflate(1),
-        outline.toPath(grownBy: 1 / _devicePixelRatio),
-        paintGlass,
-        oldLayer: layer is ClipPathLayer ? layer as ClipPathLayer : null,
-      );
-    } else {
-      layer = context.pushClipRRect(
-        true,
-        offset,
-        outline.bounds,
-        outline.body,
-        paintGlass,
-        oldLayer: layer is ClipRRectLayer ? layer as ClipRRectLayer : null,
-      );
-    }
+    }, oldLayer: layer as ClipRRectLayer?);
   }
 
   /// A shader for this paint alone.
@@ -238,30 +215,26 @@ class RenderGlassSurface extends RenderProxyBox {
   }
 
   /// The glass proper: the shader, told where this glass is on screen.
-  ui.ImageFilter _refraction(ui.FragmentShader shader, GlassOutline outline) {
+  ui.ImageFilter _refraction(ui.FragmentShader shader, RRect outline) {
     final toScreen = getTransformTo(null);
     _rememberPlace(toScreen);
-    ShapeOnScreen onScreen(RRect shape) => ShapeOnScreen.measure(
-      shape: shape,
-      toScreen: toScreen,
-      devicePixelRatio: _devicePixelRatio,
-    );
     final touch = _touch?.value ?? TouchOnGlass.none;
-    final bodySize = outline.body.outerRect.size;
+    final glassSize = outline.outerRect.size;
     final finger = Offset(
-      touch.where.dx * bodySize.width,
-      touch.where.dy * bodySize.height,
+      touch.where.dx * glassSize.width,
+      touch.where.dy * glassSize.height,
     );
     return refractionFilter(
       shader,
-      body: onScreen(outline.body),
-      partner: outline.hasPartner ? onScreen(outline.partner!) : null,
-      meld: outline.meld,
-      softensOwnEdge: outline.hasPartner,
+      body: ShapeOnScreen.measure(
+        shape: outline,
+        toScreen: toScreen,
+        devicePixelRatio: _devicePixelRatio,
+      ),
       settings: _settings,
-      fingerAt: outline.body.outerRect.topLeft + finger,
+      fingerAt: outline.outerRect.topLeft + finger,
       fingerGlow: touch.glow,
-      fingerGlowReach: glowReach(finger, bodySize),
+      fingerGlowReach: glowReach(finger, glassSize),
     );
   }
 
@@ -279,36 +252,39 @@ class RenderGlassSurface extends RenderProxyBox {
 
   /// The shadow, painted only outside the glass: under clear glass it would
   /// show through as a grey body.
-  void _paintShadow(Canvas canvas, GlassOutline outline) {
+  void _paintShadow(Canvas canvas, RRect outline) {
     final settings = _settings;
     if (settings.shadowColor.a == 0) return;
     final reach = settings.shadowBlur * 2 + settings.shadowOffset.distance + 2;
-    final shadow =
+    final everywhereButTheGlass =
+        Path()
+          ..fillType = PathFillType.evenOdd
+          ..addRect(outline.outerRect.inflate(reach))
+          ..addRRect(outline);
+    canvas
+      ..save()
+      ..clipPath(everywhereButTheGlass)
+      ..drawRRect(
+        outline.shift(settings.shadowOffset),
         Paint()
           ..color = settings.shadowColor
           ..maskFilter = MaskFilter.blur(
             BlurStyle.normal,
             Shadow.convertRadiusToSigma(settings.shadowBlur),
-          );
-    canvas
-      ..save()
-      ..clipPath(outline.outsideWithin(outline.bounds.inflate(reach)));
-    for (final shape in outline.shapes) {
-      canvas.drawRRect(shape.shift(settings.shadowOffset), shadow);
-    }
-    canvas.restore();
+          ),
+      )
+      ..restore();
   }
 
-  void _paintHairline(Canvas canvas, GlassOutline outline) {
+  void _paintHairline(Canvas canvas, RRect outline) {
     if (_settings.outline.a == 0) return;
-    final hairline =
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1
-          ..color = _settings.outline;
-    for (final shape in outline.shapes) {
-      canvas.drawRRect(shape.inflate(0.5), hairline);
-    }
+    canvas.drawRRect(
+      outline.inflate(0.5),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = _settings.outline,
+    );
   }
 
   // ---- Keeping up with a pane that is moved without being repainted --------

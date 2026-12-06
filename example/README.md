@@ -1,7 +1,7 @@
 # liquid_glass_simple example
 
 The smallest app that shows the package: a photo with a glass tab bar over
-it. The button beside the bar melts into it while you hold the bar.
+it.
 
 ```dart
 import 'package:flutter/material.dart';
@@ -39,8 +39,6 @@ class _HomeState extends State<Home> {
               LiquidGlassTab(icon: Icon(Icons.search), label: 'Search'),
               LiquidGlassTab(icon: Icon(Icons.person_outline), label: 'Me'),
             ],
-            accessory: const Icon(Icons.add),
-            onAccessoryTap: () {},
           ),
         ),
       ],
@@ -59,7 +57,7 @@ flutter run
 
 | Tab | Things to try |
 | --- | --- |
-| Shelf | Scroll the photos under the bar, then press the bar and drag the lens around. Watch the + button melt into the bar while you hold it. |
+| Shelf | Scroll the photos under the bar, then press the bar and drag the lens around. |
 | Patterns | Straight lines and text, where the bending is easiest to see. |
 | Night | The same glass over a dark page. |
 | Kit | Every widget in the package, each on a backdrop that shows it off. Press them and pull. |

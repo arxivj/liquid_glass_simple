@@ -14,14 +14,6 @@ If the glass is too deep for the width of its edge, neighbouring rays cross
 over and you get a folded, mirrored strip along the rim. The package checks
 for that and quietly reduces the depth until it stops happening.
 
-When a bar and the button beside it melt together, they are one piece of
-glass with two shapes. The shader measures how deep a pixel is inside each
-shape and takes the larger of the two, which is their union. Where the two
-edges come close, it adds a little extra depth, most where both are equally
-near. That fills the gap between them with a smooth neck instead of a sharp
-crease. The amount of smoothing grows with how hard the bar is pressed, so
-the two shapes join and part gradually.
-
 ## The motion
 
 All of the motion is done with springs. Each animated value (how much the
@@ -61,6 +53,5 @@ The source is written to be read. If you're curious, this order works well:
 | `lib/src/internal/finger_response.dart` | The swell, glow, lean and wobble. |
 | `lib/src/internal/lens_bar.dart` | What the tab bar and the segmented control share: touch handling, motion, layout. |
 | `lib/src/internal/lens_motion.dart` | How the lens travels and sticks to your finger. |
-| `lib/src/internal/glass_outline.dart` | The shape of a piece of glass, including a bar and a button melted together. |
 | `lib/src/internal/glass_thumb.dart` | The thumb shared by the switch and the slider. |
 | `lib/src/internal/spring_value.dart`, `frame_loop.dart` | A value on a spring, and the loop that advances it each frame. |

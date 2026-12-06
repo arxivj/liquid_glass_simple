@@ -126,19 +126,32 @@ class _PlaygroundState extends State<Playground> {
 
   void _closeTuning() => setState(() => _isTuning = false);
 
-  /// The tab bar. The + beside it is its accessory: the same glass as the
-  /// bar, and the two melt together while the bar is held.
-  Widget _buildBar() => LiquidGlassTabBar(
-    height: _barHeight,
-    settings: _glass,
-    currentIndex: _page.index,
-    onChanged: (index) => setState(() => _page = PlaygroundPage.values[index]),
-    tabs: [
-      for (final page in PlaygroundPage.values)
-        LiquidGlassTab(icon: Icon(page.icon), label: page.label),
+  /// The tab bar, with a dark button beside it.
+  Widget _buildBar() => Row(
+    children: [
+      Expanded(
+        child: LiquidGlassTabBar(
+          height: _barHeight,
+          settings: _glass,
+          currentIndex: _page.index,
+          onChanged:
+              (index) => setState(() => _page = PlaygroundPage.values[index]),
+          tabs: [
+            for (final page in PlaygroundPage.values)
+              LiquidGlassTab(icon: Icon(page.icon), label: page.label),
+          ],
+        ),
+      ),
+      const SizedBox(width: 12),
+      RoundGlassButton(
+        icon: Icons.add_rounded,
+        label: 'Add',
+        settings: LiquidGlassSettings.dark,
+        diameter: _barHeight,
+        iconSize: 28,
+        iconColor: Colors.white,
+        onPressed: () {},
+      ),
     ],
-    accessory: const Icon(Icons.add_rounded),
-    accessorySemanticLabel: 'Add',
-    onAccessoryTap: () {},
   );
 }

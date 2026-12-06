@@ -2,7 +2,7 @@
 
 Liquid glass for Flutter that reacts when you touch it.
 
-<img src="doc/tab_bar.webp" width="360" alt="A glass tab bar: the selection lifts into a lens that follows a finger, and the button beside the bar melts into it">
+<img src="doc/tab_bar.webp" width="360" alt="A glass tab bar: the selection lifts into a lens that follows a finger">
 
 Wrap any widget in `LiquidGlass` and it turns into a piece of glass. The
 edges bend whatever is behind them and catch a thin line of light. Press it
@@ -63,7 +63,7 @@ content it sits on top of.
 | --- | --- |
 | [`LiquidGlass`](#liquidglass) | Glass around any widget. |
 | [`LiquidGlassButton`](#liquidglassbutton) | A glass button. |
-| [`LiquidGlassTabBar`](#liquidglasstabbar) | A tab bar with a lens you can drag, and an optional button that melts into it. |
+| [`LiquidGlassTabBar`](#liquidglasstabbar) | A tab bar with a lens you can drag. |
 | [`LiquidGlassSegmentedControl`](#liquidglasssegmentedcontrol) | The same lens over a row of words. |
 | [`LiquidGlassSwitch`](#liquidglassswitch-and-liquidglassslider) | A switch whose thumb turns into a lens. |
 | [`LiquidGlassSlider`](#liquidglassswitch-and-liquidglassslider) | A slider whose thumb turns into a lens. |
@@ -128,22 +128,8 @@ LiquidGlassTabBar(
 )
 ```
 
-Give the bar an `accessory` and a round button appears beside it, made of the
-same glass. The two sit apart at rest. Hold the bar and it swells toward the
-button until they melt into one shape, then they separate again when you let
-go.
-
-```dart
-LiquidGlassTabBar(
-  // ...
-  accessory: const Icon(Icons.add),
-  onAccessoryTap: () {},
-)
-```
-
 | Parameter | What it does | Default |
 | --- | --- | --- |
-| `accessory`, `onAccessoryTap`, `accessorySemanticLabel` | The button beside the bar. | none |
 | `height` | Height of the bar. It fills the width it's given. | `62` |
 | `settings` | The glass the bar is made of. | `LiquidGlassSettings.regular` |
 | `lensSettings` | The glass the lens is made of. | `LiquidGlassSettings.lens` |

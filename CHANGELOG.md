@@ -1,3 +1,8 @@
+## 0.2.0
+
+- Removed the tab bar's `accessory`. A button beside the bar is now simply a
+  `LiquidGlassButton` of its own.
+
 ## 0.1.0
 
 First release.
@@ -9,8 +14,6 @@ First release.
 - `LiquidGlassButton`, a glass button.
 - `LiquidGlassTabBar`, a tab bar whose selection lifts into a lens you can
   drag between tabs.
-- The tab bar can have an `accessory`: a button beside it that melts into
-  the bar while the bar is held.
 - `LiquidGlassSegmentedControl`, the same lens over a row of words.
 - `LiquidGlassSwitch` and `LiquidGlassSlider`, whose thumbs turn into a lens
   while you hold them.

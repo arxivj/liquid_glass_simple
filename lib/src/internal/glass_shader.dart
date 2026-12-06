@@ -92,9 +92,6 @@ class ShapeOnScreen {
 ui.ImageFilter refractionFilter(
   ui.FragmentShader shader, {
   required ShapeOnScreen body,
-  required ShapeOnScreen? partner,
-  required double meld,
-  required bool softensOwnEdge,
   required LiquidGlassSettings settings,
   required Offset fingerAt,
   required double fingerGlow,
@@ -151,20 +148,6 @@ ui.ImageFilter refractionFilter(
       finger.dy,
       fingerGlow * _brightestGlow,
       fingerGlowReach * scale,
-    )
-    // uPartner
-    ..write(
-      partner?.centre.dx ?? 0,
-      partner?.centre.dy ?? 0,
-      partner?.halfSize.width ?? 0,
-      partner?.halfSize.height ?? 0,
-    )
-    // uMeld
-    ..write(
-      partner?.cornerRadius ?? 0,
-      meld * scale,
-      softensOwnEdge ? 1 : 0,
-      0,
     );
   return ui.ImageFilter.shader(shader);
 }
