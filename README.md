@@ -3,12 +3,12 @@
 Liquid glass for Flutter that reacts when you touch it.
 
 <p>
-  <img src="doc/tab_bar.webp" width="100%" alt="A glass tab bar: the lens is dragged past the end of the bar, thrown back, and lands squeezed against the other end">
+  <img src="doc/tab_bar.webp" width="48%" alt="A glass tab bar: the lens is dragged across the tabs, pulled past the end of the bar, and carried back">
+  <img src="doc/scroll.webp" width="48%" alt="Photos scrolling under the glass tab bar">
 </p>
 <p>
-  <img src="doc/scroll.webp" width="32%" alt="Photos scrolling under the glass tab bar">
-  <img src="doc/glass.webp" width="32%" alt="A piece of glass pulled right, down and round, stretching each way">
-  <img src="doc/button.webp" width="32%" alt="A round glass button swelling and glowing as it is pressed">
+  <img src="doc/glass.webp" width="48%" alt="A piece of glass pulled right, down and round, stretching each way">
+  <img src="doc/button.webp" width="48%" alt="A round glass button swelling and glowing as it is pressed">
 </p>
 <p>
   <img src="doc/segmented_control.webp" width="48%" alt="A glass segmented control with a lens dragged across">
@@ -132,7 +132,7 @@ Pull the lens past the end of the bar and it follows less and less, like
 something on a rubber band. Throw it and it stretches on the way, then gets
 squeezed for a moment as it lands.
 
-<img src="doc/tab_bar.webp" width="360" alt="The lens of a glass tab bar pulled past the end of the bar and thrown back">
+<img src="doc/tab_bar.webp" width="360" alt="The lens of a glass tab bar dragged across the tabs and pulled past the end of the bar">
 
 ```dart
 LiquidGlassTabBar(
@@ -141,8 +141,8 @@ LiquidGlassTabBar(
   tabs: const [
     LiquidGlassTab(icon: Icon(Icons.auto_stories_outlined), label: 'Shelf'),
     LiquidGlassTab(icon: Icon(Icons.grid_view_rounded), label: 'Patterns'),
-    LiquidGlassTab(icon: Icon(Icons.nightlight_outlined), label: 'Night'),
-    LiquidGlassTab(icon: Icon(Icons.widgets_outlined), label: 'Kit'),
+    LiquidGlassTab(icon: Icon(Icons.water_drop_outlined), label: 'Glass'),
+    LiquidGlassTab(icon: Icon(Icons.toggle_on_outlined), label: 'Controls'),
   ],
 )
 ```
@@ -315,7 +315,7 @@ every widget in the package on them, and sliders for tweaking the glass
 settings live. All the clips on
 this page were recorded in it, on a phone.
 
-<img src="doc/kit.png" width="300" alt="The Kit page of the example app, with every widget on its own backdrop">
+<img src="doc/kit.png" width="600" alt="The Glass and the Controls pages of the example app, with every widget on its own backdrop">
 
 ```sh
 cd example
