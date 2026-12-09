@@ -1,6 +1,6 @@
 name: liquid_glass_simple
 description: "Liquid glass that reacts to touch: glass for any widget, plus a tab bar, segmented control, switch and slider built from it."
-version: 0.2.0
+version: 0.2.1
 repository: https://github.com/arxivj/liquid_glass_simple
 issue_tracker: https://github.com/arxivj/liquid_glass_simple/issues
 

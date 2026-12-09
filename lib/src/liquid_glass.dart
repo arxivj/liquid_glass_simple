@@ -20,6 +20,10 @@ import 'liquid_glass_settings.dart';
 /// it swells when pressed, glows under the finger, leans the way it is
 /// dragged and wobbles back when released.
 ///
+/// Glass never gets in the way of a scroll. In a scrolling list, a drag that
+/// scrolls the list takes the finger away from the glass: it lets go, and it
+/// isn't tapped.
+///
 /// Glass can't see out of an offscreen buffer. Inside an [Opacity] below 1,
 /// a [ShaderMask], or as the child of another [LiquidGlass], it won't show
 /// anything outside that widget.

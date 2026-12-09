@@ -6,6 +6,7 @@ import '../liquid_glass.dart';
 import '../liquid_glass_settings.dart';
 import 'frame_loop.dart';
 import 'glass_surface.dart';
+import 'glass_touch.dart';
 import 'lens_motion.dart';
 import 'spring_value.dart';
 
@@ -15,6 +16,9 @@ import 'spring_value.dart';
 /// the selected cell sits on a quiet pill. Press the bar and the pill lifts
 /// into a clear lens while the whole bar swells a little. The lens follows
 /// the finger and settles on the nearest cell.
+///
+/// In a list, the bar and the list share the finger the way Flutter's own
+/// segmented control does. See [_gesturesOfTheBar].
 class LensBar extends StatefulWidget {
   const LensBar({
     super.key,
@@ -56,6 +60,15 @@ class _LensBarState extends State<LensBar> with TickerProviderStateMixin {
 
   /// How near its cell the lens has to be before it is lowered again.
   static const _nearEnoughToLower = 0.12;
+
+  /// A tap picks a cell and a drag along the bar moves the lens, so neither
+  /// scrolls a list the bar is in. Nor does anything a finger does once it
+  /// has rested on the bar. A quick drag up or down is left for the list.
+  static const _gesturesOfTheBar = {
+    GlassGesture.tap,
+    GlassGesture.horizontalDrag,
+    GlassGesture.longPress,
+  };
 
   late final _lens = LensMotion(onTab: widget.currentIndex.toDouble());
   final _barPress = SpringValue(0); // 0 at rest, 1 held
@@ -133,21 +146,33 @@ class _LensBarState extends State<LensBar> with TickerProviderStateMixin {
     _frames.wake();
   }
 
-  void _fingerLifted(PointerEvent event) {
+  void _fingerLifted(PointerUpEvent event) {
     if (!_fingerIsDown) return;
-    _fingerIsDown = false;
     // A drag ends on the cell nearest to where the finger let go; a tap, on
     // the cell that was touched.
     final chosen = (_fingerHasDragged
             ? _layout.cellAt(event.localPosition.dx).round()
             : _layout.cellContaining(_fingerLandedAtX))
         .clamp(0, _lastCell);
-    _selected = chosen;
+    _letGoOver(chosen);
+    if (chosen != widget.currentIndex) widget.onChanged(chosen);
+  }
+
+  /// A list has taken the finger to scroll with: nothing is chosen, and the
+  /// lens goes back to the cell it came from.
+  void _fingerTaken() {
+    if (!_fingerIsDown) return;
+    _letGoOver(widget.currentIndex.clamp(0, _lastCell));
+  }
+
+  /// The bar is no longer held, and the lens settles on [cell].
+  void _letGoOver(int cell) {
+    _fingerIsDown = false;
+    _selected = cell;
     _barPress.aim(0, SpringValue.wobbly);
-    _lens.travelTo(chosen.toDouble());
+    _lens.travelTo(cell.toDouble());
     _frames.wake();
     _lowerLensOnceItHasArrived();
-    if (chosen != widget.currentIndex) widget.onChanged(chosen);
   }
 
   /// Where along the cells the finger is. Past either end of the bar the
@@ -208,12 +233,12 @@ class _LensBarState extends State<LensBar> with TickerProviderStateMixin {
     // The whole bar is glass. Held, it swells with everything on it, and it
     // wobbles as it settles, so the swell may run a little past either end.
     final scale = 1 + _swellWhileHeld * _barPress.value.clamp(-0.3, 1.3);
-    return Listener(
-      behavior: HitTestBehavior.opaque,
-      onPointerDown: _fingerDown,
-      onPointerMove: _fingerMoved,
-      onPointerUp: _fingerLifted,
-      onPointerCancel: _fingerLifted,
+    return GlassTouch(
+      keeps: _gesturesOfTheBar,
+      onDown: _fingerDown,
+      onMove: _fingerMoved,
+      onUp: _fingerLifted,
+      onCancel: _fingerTaken,
       child: Stack(
         clipBehavior: Clip.none,
         children: [

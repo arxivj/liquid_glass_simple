@@ -197,6 +197,20 @@ LiquidGlassSlider(
 The slider goes from 0 to 1 unless you give it a `min` and a `max`. Both
 widgets take an `activeColor` and a `trackColor`.
 
+## Glass in a scrolling list
+
+A finger that lands on glass in a list is either working the glass or
+scrolling the list, never both. Which of the two is settled the way it is
+for Flutter's own widgets, so glass never gets in the way of a scroll.
+
+- A drag along a tab bar, a segmented control, a switch or a slider belongs
+  to that control, and the list stays still.
+- A tab bar or a segmented control that has been held for a moment keeps the
+  finger, whichever way it then moves.
+- Any other drag scrolls the list and takes the finger away from the glass.
+  It lets go: a button isn't tapped, a selection stays where it was, and a
+  slider keeps its value.
+
 ## Customizing the look
 
 Everything about how the glass looks lives in `LiquidGlassSettings`. Pick a

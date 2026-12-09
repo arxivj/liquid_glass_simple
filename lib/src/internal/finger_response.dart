@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'frame_loop.dart';
+import 'glass_touch.dart';
 import 'spring_value.dart';
 
 /// A finger resting on a pane of glass.
@@ -26,6 +27,9 @@ class TouchOnGlass {
 /// Pressed, it swells and lights up where it is touched. Pulled, it leans
 /// after the finger as far as a short leash lets it, stretching along the
 /// pull. Let go, it wobbles back.
+///
+/// It takes no finger from anything. When a list it is in begins to scroll,
+/// the glass lets go as if the finger had lifted.
 class FingerResponse extends StatefulWidget {
   const FingerResponse({
     super.key,
@@ -67,7 +71,6 @@ class _FingerResponseState extends State<FingerResponse>
   final _touch = ValueNotifier(TouchOnGlass.none);
   final _pose = ValueNotifier(Matrix4.identity());
 
-  int? _finger;
   Offset _fingerLandedAt = Offset.zero;
   Offset _fingerOnGlass = const Offset(0.5, 0.5);
   Size _sizeAtRest = Size.zero;
@@ -91,8 +94,6 @@ class _FingerResponseState extends State<FingerResponse>
   // ---- The finger ---------------------------------------------------------
 
   void _fingerDown(PointerDownEvent event) {
-    if (_finger != null) return;
-    _finger = event.pointer;
     _fingerLandedAt = event.position;
     _press.aim(1, SpringValue.quick);
     _glow.aim(1, SpringValue.quick);
@@ -101,7 +102,6 @@ class _FingerResponseState extends State<FingerResponse>
   }
 
   void _fingerMoved(PointerMoveEvent event) {
-    if (event.pointer != _finger) return;
     final pull = event.position - _fingerLandedAt;
     _leanX.aim(_onLeash(pull.dx), SpringValue.following);
     _leanY.aim(_onLeash(pull.dy), SpringValue.following);
@@ -109,9 +109,8 @@ class _FingerResponseState extends State<FingerResponse>
     _frames.wake();
   }
 
-  void _fingerLifted(PointerEvent event) {
-    if (event.pointer != _finger) return;
-    _finger = null;
+  /// The finger is gone: lifted, or taken by a list that began to scroll.
+  void _fingerGone() {
     _press.aim(0, SpringValue.wobbly);
     _glow.aim(0, SpringValue.fading);
     _leanX.aim(0, SpringValue.wobbly);
@@ -180,14 +179,11 @@ class _FingerResponseState extends State<FingerResponse>
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: widget.onTap,
-      child: Listener(
-        // The glass takes a touch wherever it lands, not only on a child
-        // that would take it anyway.
-        behavior: HitTestBehavior.opaque,
-        onPointerDown: _fingerDown,
-        onPointerMove: _fingerMoved,
-        onPointerUp: _fingerLifted,
-        onPointerCancel: _fingerLifted,
+      child: GlassTouch(
+        onDown: _fingerDown,
+        onMove: _fingerMoved,
+        onUp: (_) => _fingerGone(),
+        onCancel: _fingerGone,
         child: ValueListenableBuilder(
           valueListenable: _pose,
           builder:

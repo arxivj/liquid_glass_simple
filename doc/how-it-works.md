@@ -51,6 +51,7 @@ The source is written to be read. If you're curious, this order works well:
 | `lib/src/internal/rim_optics.dart` | The same edge refraction in plain Dart, plus the check that keeps rays from crossing. |
 | `lib/src/internal/glass_shader.dart` | Loads the shader and passes it its values. |
 | `lib/src/internal/finger_response.dart` | The swell, glow, lean and wobble. |
+| `lib/src/internal/glass_touch.dart` | Follows a finger on glass, and settles with a scrolling list whose finger it is. |
 | `lib/src/internal/lens_bar.dart` | What the tab bar and the segmented control share: touch handling, motion, layout. |
 | `lib/src/internal/lens_motion.dart` | How the lens travels and sticks to your finger. |
 | `lib/src/internal/glass_thumb.dart` | The thumb shared by the switch and the slider. |
