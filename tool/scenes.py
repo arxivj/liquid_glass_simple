@@ -3,7 +3,7 @@ from touch import tap
 
 # ---- The Shelf page at its top ----------------------------------------------
 Y = 2760                                   # the middle of the bar
-SHELF, PATTERNS, NIGHT, KIT = 210, 457, 703, 950
+SHELF, PATTERNS, GLASS_TAB, CONTROLS_TAB = 210, 457, 703, 950
 
 # Press and drag the lens to the last tab, then on past the end of the bar,
 # over the button beside it, where it follows less and less. Throw it back:
@@ -12,10 +12,10 @@ SHELF, PATTERNS, NIGHT, KIT = 210, 457, 703, 950
 PAST_THE_END = 1400
 tab_bar = [('wait', 0.7),
            ('down', SHELF, Y), ('hold', 0.55),
-           ('to', KIT, Y, 1.2), ('hold', 0.2),
+           ('to', CONTROLS_TAB, Y, 1.2), ('hold', 0.2),
            ('to', PAST_THE_END, Y, 0.7), ('hold', 0.6),
            ('to', 300, Y, 0.16), ('up',), ('wait', 1.7),
-           *tap(NIGHT, Y), ('wait', 1.5),
+           *tap(GLASS_TAB, Y), ('wait', 1.5),
            *tap(SHELF, Y), ('wait', 1.4)]
 
 # The page is pushed up and pulled back down under the bar.
@@ -23,7 +23,11 @@ scroll = [('wait', 0.7),
           ('down', 720, 1900), ('to', 720, 700, 1.6), ('hold', 0.5),
           ('to', 720, 1900, 1.6), ('hold', 0.3), ('up',), ('wait', 1.0)]
 
-# ---- The Kit page at its top ------------------------------------------------
+# The coordinates from here on were measured on the Kit page, before it was
+# split into the Glass and the Controls pages. Measure them again before
+# recording: the stages have moved.
+
+# ---- The Glass page ---------------------------------------------------------
 GLASS = (720, 1072)                        # the middle of the glass that says Wednesday
 # Pulled to the right and let go, pulled down and let go, then led round in
 # one hold: left, up, right.
@@ -40,7 +44,7 @@ button = [('wait', 0.6),
           ('down', *BUTTON), ('hold', 0.3), ('to', 860, 1876, 0.4), ('hold', 0.25), ('up',), ('wait', 0.9),
           *([('down', *BUTTON), ('hold', 0.07), ('up',)]), ('wait', 1.1)]
 
-# ---- The Kit page scrolled to its end ---------------------------------------
+# ---- The Controls page ------------------------------------------------------
 SEGMENTS = 1732
 DAY, WEEK, MONTH = 412, 720, 1024
 segmented_control = [('wait', 0.6),

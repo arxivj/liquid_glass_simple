@@ -4,20 +4,30 @@ import 'package:liquid_glass_simple/liquid_glass_simple.dart';
 import 'palette.dart';
 import 'patterns.dart';
 
-/// The Kit page: every glass widget in the package, one to a stage, each on
-/// a backdrop that shows it off.
-///
-/// Each stage holds exactly what the example for that widget in the README
-/// builds, so the clips there and the code under them agree.
-class KitShowcase extends StatelessWidget {
-  const KitShowcase({super.key, required this.glass});
+// Every glass widget in the package, one to a stage, each on a backdrop that
+// shows it off. They are on two pages, the glass to pull about and the
+// controls, and neither page scrolls: glass can be pulled any way only
+// where no list is waiting to take the finger.
+//
+// Each stage holds exactly what the example for that widget in the README
+// builds, so the clips there and the code under them agree.
 
-  /// The glass the pieces on the first two stages are made of.
+/// The Glass page: a piece of glass and a glass button.
+class GlassShowcase extends StatelessWidget {
+  const GlassShowcase({
+    super.key,
+    required this.glass,
+    required this.labelColor,
+  });
+
+  /// The glass the pieces are made of.
   final LiquidGlassSettings glass;
+  final Color labelColor;
 
   @override
-  Widget build(BuildContext context) {
-    final stages = [
+  Widget build(BuildContext context) => _Stages(
+    labelColor: labelColor,
+    stages: [
       _Stage(
         widgetName: 'LiquidGlass',
         height: 190,
@@ -41,6 +51,20 @@ class KitShowcase extends StatelessWidget {
           ),
         ),
       ),
+    ],
+  );
+}
+
+/// The Controls page: a segmented control, a slider and a switch.
+class ControlsShowcase extends StatelessWidget {
+  const ControlsShowcase({super.key, required this.labelColor});
+
+  final Color labelColor;
+
+  @override
+  Widget build(BuildContext context) => _Stages(
+    labelColor: labelColor,
+    stages: [
       _Stage(
         widgetName: 'LiquidGlassSegmentedControl',
         height: 110,
@@ -55,20 +79,33 @@ class KitShowcase extends StatelessWidget {
         backdrop: DecoratedBox(decoration: BoxDecoration(gradient: aurora)),
         glass: _SwitchAndSlider(),
       ),
-    ];
+    ],
+  );
+}
 
-    // Glass under a BackdropGroup shares one copy of the screen, and that
-    // copy is taken when the first of the glass is painted. Anything painted
-    // later is not in it. So all the backdrops are painted first, in one
-    // column, and all the glass after them, in a second column laid out the
-    // same way.
-    return Stack(
-      children: [
-        Column(children: [for (final stage in stages) _StageBackdrop(stage)]),
-        Column(children: [for (final stage in stages) _StageGlass(stage)]),
-      ],
-    );
-  }
+/// Stages one above another.
+class _Stages extends StatelessWidget {
+  const _Stages({required this.stages, required this.labelColor});
+
+  final List<_Stage> stages;
+  final Color labelColor;
+
+  // Glass under a BackdropGroup shares one copy of the screen, and that copy
+  // is taken when the first of the glass is painted. Anything painted later
+  // is not in it. So all the backdrops are painted first, in one column, and
+  // all the glass after them, in a second column laid out the same way.
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      Column(
+        children: [
+          for (final stage in stages)
+            _StageBackdrop(stage, labelColor: labelColor),
+        ],
+      ),
+      Column(children: [for (final stage in stages) _StageGlass(stage)]),
+    ],
+  );
 }
 
 /// One exhibit: a widget of the package, and what it is shown against.
@@ -92,8 +129,9 @@ class _Stage {
 
 /// The name of a stage and its backdrop.
 class _StageBackdrop extends StatelessWidget {
-  const _StageBackdrop(this.stage);
+  const _StageBackdrop(this.stage, {required this.labelColor});
   final _Stage stage;
+  final Color labelColor;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -105,10 +143,10 @@ class _StageBackdrop extends StatelessWidget {
           height: _Stage.labelHeight,
           child: Text(
             stage.widgetName,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w500,
-              color: ink,
+              color: labelColor,
             ),
           ),
         ),
@@ -142,18 +180,12 @@ class _SoftGlass extends StatelessWidget {
   final LiquidGlassSettings glass;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    // The page is a list, and a pull up or down on something in a list
-    // scrolls the list. Taking that drag here keeps the page still, so the
-    // glass can be pulled in every direction.
-    onVerticalDragUpdate: (_) {},
-    child: LiquidGlass(
-      settings: glass,
-      interactive: true,
-      child: const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 28, vertical: 16),
-        child: Text('Wednesday', style: TextStyle(fontSize: 19, color: ink)),
-      ),
+  Widget build(BuildContext context) => LiquidGlass(
+    settings: glass,
+    interactive: true,
+    child: const Padding(
+      padding: EdgeInsets.symmetric(horizontal: 28, vertical: 16),
+      child: Text('Wednesday', style: TextStyle(fontSize: 19, color: ink)),
     ),
   );
 }

@@ -310,8 +310,9 @@ with a map of the source. The code is written to be read, so have a look.
 ## Example app
 
 The `example/` folder is a small playground: photos and patterns to scroll
-under the glass, a tab bar to drag around, a page with every widget in the
-package, and sliders for tweaking the glass settings live. All the clips on
+under the glass, a tab bar to drag around, two pages that hold still with
+every widget in the package on them, and sliders for tweaking the glass
+settings live. All the clips on
 this page were recorded in it, on a phone.
 
 <img src="doc/kit.png" width="300" alt="The Kit page of the example app, with every widget on its own backdrop">

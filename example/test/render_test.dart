@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_simple/liquid_glass_simple.dart';
 import 'package:liquid_glass_simple/src/internal/glass_surface.dart';
 import 'package:liquid_glass_simple_example/main.dart';
+import 'package:liquid_glass_simple_example/patterns.dart';
 
 Future<void> _font(String family, String file) async {
   final root = Platform.environment['FLUTTER_ROOT']!;
@@ -50,6 +51,48 @@ Future<void> _open(
   if (scroll > 0) {
     await tester.drag(find.byType(ListView), Offset(0, -scroll));
   }
+  await tester.pumpAndSettle();
+}
+
+/// A list with glass in it, on lines that show whether the glass is where
+/// the list has carried it. The playground has no such list of its own: its
+/// glass is on pages that hold still.
+Future<void> _openGlassInAList(WidgetTester tester) async {
+  const screen = Size(384, 600);
+  const entryHeight = 400.0;
+  const glass = Size(160, 60);
+  tester.view
+    ..physicalSize = screen * 3
+    ..devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+  await tester.runAsync(LiquidGlass.precache);
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: BackdropGroup(
+          child: ListView(
+            children: [
+              for (var entry = 0; entry < 3; entry++)
+                SizedBox(
+                  height: entryHeight,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      const CustomPaint(painter: PatternPainter(Pattern.grid)),
+                      Center(
+                        child: LiquidGlass(
+                          child: SizedBox.fromSize(size: glass),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 
@@ -105,15 +148,15 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('the kit page, and its glass pulled sideways and down', (
+  testWidgets('the glass page, and its glass pulled sideways and down', (
     tester,
   ) async {
-    await _open(tester, tab: 'Kit');
+    await _open(tester, tab: 'Glass');
     expect(tester.takeException(), isNull);
-    await _picture('kit');
+    await _picture('glass');
     for (final (name, pull) in const [
-      ('kit_pulled_right', Offset(60, 0)),
-      ('kit_pulled_down', Offset(0, 60)),
+      ('glass_pulled_right', Offset(60, 0)),
+      ('glass_pulled_down', Offset(0, 60)),
     ]) {
       final finger = await tester.startGesture(
         tester.getCenter(find.text('Wednesday')),
@@ -133,6 +176,14 @@ void main() {
     }
   });
 
+  testWidgets('the glass page by night', (tester) async {
+    await _open(tester, tab: 'Glass');
+    await tester.tap(find.byIcon(Icons.dark_mode_outlined));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await _picture('glass_by_night');
+  });
+
   testWidgets('patterns', (tester) async {
     await _open(tester, tab: 'Patterns', scroll: 520);
     expect(tester.takeException(), isNull);
@@ -140,7 +191,7 @@ void main() {
   });
 
   testWidgets('a slider held, beside a switch', (tester) async {
-    await _open(tester, tab: 'Kit');
+    await _open(tester, tab: 'Controls');
     final slider = tester.getRect(find.byType(LiquidGlassSlider));
     final finger = await tester.startGesture(
       Offset(slider.left + slider.width * 0.6, slider.center.dy),
@@ -157,10 +208,9 @@ void main() {
   testWidgets('glass in a list keeps up with the list as it scrolls', (
     tester,
   ) async {
-    // A screen too short for the Kit page, so that it scrolls.
-    await _open(tester, tab: 'Kit', screenHeight: 600);
+    await _openGlassInAList(tester);
     final finger = await tester.startGesture(
-      tester.getCenter(find.text('Press anything. Pull it about.')),
+      tester.getCenter(find.byType(ListView)),
     );
     await finger.moveBy(const Offset(0, -30));
     await tester.pump(const Duration(milliseconds: 16));
@@ -179,8 +229,8 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('the tuning panel, open over the kit page', (tester) async {
-    await _open(tester, tab: 'Kit');
+  testWidgets('the tuning panel, open over the glass page', (tester) async {
+    await _open(tester, tab: 'Glass');
     await tester.tap(find.byIcon(Icons.tune_rounded));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);

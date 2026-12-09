@@ -55,10 +55,12 @@ class _PlaygroundState extends State<Playground> {
   static const _sideMargin = 18.0;
   static const _barHeight = 62.0;
   static const _gapBesideBar = 12.0;
-  static const _tuneButton = 46.0;
+  static const _headerButton = 46.0;
+  static const _gapBesideHeaderButton = 8.0;
 
   var _page = PlaygroundPage.shelf;
   var _isTuning = false;
+  var _isDark = false;
 
   /// The glass of the bar and the buttons, as the tuning panel has set it.
   var _glass = LiquidGlassSettings.regular;
@@ -85,6 +87,7 @@ class _PlaygroundState extends State<Playground> {
                   page: _page,
                   glass: _glass,
                   topInset: safeArea.top,
+                  isDark: _isDark,
                 ),
               ),
             ),
@@ -97,10 +100,27 @@ class _PlaygroundState extends State<Playground> {
                 icon: _isTuning ? Icons.close_rounded : Icons.tune_rounded,
                 label: _isTuning ? 'Close' : 'Tune the glass',
                 settings: _glass,
-                diameter: _tuneButton,
+                diameter: _headerButton,
                 onPressed: () => setState(() => _isTuning = !_isTuning),
               ),
             ),
+            // Day or night for the page. It makes way for the tuning panel,
+            // which opens where it is.
+            if (!_isTuning)
+              Positioned(
+                top: headerTop,
+                right: _sideMargin + _headerButton + _gapBesideHeaderButton,
+                child: RoundGlassButton(
+                  icon:
+                      _isDark
+                          ? Icons.light_mode_outlined
+                          : Icons.dark_mode_outlined,
+                  label: _isDark ? 'Show by day' : 'Show by night',
+                  settings: _glass,
+                  diameter: _headerButton,
+                  onPressed: () => setState(() => _isDark = !_isDark),
+                ),
+              ),
             Positioned(
               left: _sideMargin,
               right: _sideMargin,
@@ -113,7 +133,7 @@ class _PlaygroundState extends State<Playground> {
               Positioned(
                 top: headerTop,
                 left: _sideMargin,
-                right: _sideMargin + _tuneButton + 8,
+                right: _sideMargin + _headerButton + _gapBesideHeaderButton,
                 child: TuningPanel(
                   glass: _glass,
                   onChanged: (glass) => setState(() => _glass = glass),

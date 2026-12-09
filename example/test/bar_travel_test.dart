@@ -5,13 +5,13 @@ import 'package:liquid_glass_simple_example/main.dart';
 
 void main() {
   // Tapping a tab far away must show the lens on its way there, on every
-  // pair of tabs: the Kit tab adds and removes chrome around the bar, which
-  // once rebuilt the bar from nothing and made the lens jump.
+  // pair of tabs: a page once added and removed chrome around the bar, which
+  // rebuilt the bar from nothing and made the lens jump.
   for (final (from, to) in const [
-    ('Shelf', 'Night'),
-    ('Shelf', 'Kit'),
-    ('Kit', 'Patterns'),
-    ('Kit', 'Shelf'),
+    ('Shelf', 'Glass'),
+    ('Shelf', 'Controls'),
+    ('Controls', 'Patterns'),
+    ('Controls', 'Shelf'),
   ]) {
     testWidgets('the lens travels from $from to $to', (tester) async {
       tester.view

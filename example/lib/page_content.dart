@@ -19,17 +19,17 @@ enum PlaygroundPage {
     title: 'Patterns',
     hint: 'Straight lines show the bend best.',
   ),
-  night(
-    'Night',
-    Icons.nightlight_outlined,
-    title: 'Things,\nkept',
-    hint: 'Scroll, then press and drag the tab bar.',
-  ),
-  kit(
-    'Kit',
-    Icons.widgets_outlined,
-    title: 'Kit',
+  glass(
+    'Glass',
+    Icons.water_drop_outlined,
+    title: 'Glass',
     hint: 'Press anything. Pull it about.',
+  ),
+  controls(
+    'Controls',
+    Icons.toggle_on_outlined,
+    title: 'Controls',
+    hint: 'Drag a lens. Hold a thumb.',
   );
 
   const PlaygroundPage(
@@ -47,22 +47,30 @@ enum PlaygroundPage {
   final String title;
   final String hint;
 
-  bool get isDark => this == night;
+  /// Whether the page is a list to scroll under the bar. The others hold
+  /// still, so that the glass on them can be pulled any way: with nothing to
+  /// scroll, nothing takes the finger away from it.
+  bool get scrolls => this == shelf || this == patterns;
 }
 
-/// What is under the glass of the bar: a page to scroll.
+/// What is under the glass of the bar: a page to scroll, or one that holds
+/// still with glass of its own on it.
 class PageContent extends StatelessWidget {
   const PageContent({
     super.key,
     required this.page,
     required this.glass,
     required this.topInset,
+    required this.isDark,
   });
 
   final PlaygroundPage page;
 
-  /// The glass of the widgets on the Kit page.
+  /// The glass of the widgets on the Glass page.
   final LiquidGlassSettings glass;
+
+  /// Whether the page is shown by night: light words on a dark ground.
+  final bool isDark;
 
   /// The height of the status bar, which the page starts below.
   final double topInset;
@@ -70,6 +78,11 @@ class PageContent extends StatelessWidget {
   /// Words keep a margin. Pictures run from edge to edge, so that glass
   /// floating over the page always has a picture behind the whole of it.
   static const _sideMargin = EdgeInsets.symmetric(horizontal: 20);
+
+  /// The gap between the status bar and the title, and the room left at the
+  /// foot of the page for the bar that floats over it.
+  static const _gapAboveTitle = 22.0;
+  static const _roomForTheBar = 160.0;
 
   static const _photos = [
     _Photo('chair_yellow', 'A chair for the corner', 'Sunday'),
@@ -82,47 +95,60 @@ class PageContent extends StatelessWidget {
     _Photo('latte_swan', 'A swan, briefly', 'Last week'),
   ];
 
-  bool get _hasPhotos =>
-      page == PlaygroundPage.shelf || page == PlaygroundPage.night;
+  Color get _textColor => isDark ? inkOnNight : ink;
+
+  EdgeInsets get _padding =>
+      EdgeInsets.only(top: topInset + _gapAboveTitle, bottom: _roomForTheBar);
 
   @override
-  Widget build(BuildContext context) {
-    final textColor = page.isDark ? inkOnNight : ink;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 320),
-      color: page.isDark ? night : paper,
-      child: ScrollConfiguration(
-        // Android stretches a list that is pulled past its end, and to do
-        // that it draws the list into a buffer of its own. Glass inside the
-        // list cannot see out of that buffer, so the Kit page, which has
-        // glass in its list, goes without the stretch.
-        behavior: ScrollConfiguration.of(
-          context,
-        ).copyWith(overscroll: page != PlaygroundPage.kit),
-        child: ListView(
-          // Shelf and Night are the same photographs, so they keep their
-          // place between them. Any other page starts from its top.
-          key: ValueKey(_hasPhotos ? 'photographs' : page),
-          padding: EdgeInsets.only(top: topInset + 22, bottom: 160),
-          children: [
-            _Title(page: page, color: textColor),
-            ...switch (page) {
-              PlaygroundPage.patterns => [
-                for (final pattern in Pattern.values) _PatternCard(pattern),
-              ],
-              PlaygroundPage.kit => [
-                Padding(padding: _sideMargin, child: KitShowcase(glass: glass)),
-              ],
-              PlaygroundPage.shelf || PlaygroundPage.night => [
-                for (final photo in _photos)
-                  _PhotoEntry(photo, textColor: textColor),
-              ],
-            },
-          ],
-        ),
+  Widget build(BuildContext context) => AnimatedContainer(
+    duration: const Duration(milliseconds: 320),
+    color: isDark ? night : paper,
+    child: switch (page) {
+      PlaygroundPage.shelf => _pageToScroll([
+        for (final photo in _photos) _PhotoEntry(photo, textColor: _textColor),
+      ]),
+      PlaygroundPage.patterns => _pageToScroll([
+        for (final pattern in Pattern.values) _PatternCard(pattern),
+      ]),
+      PlaygroundPage.glass => _pageThatHoldsStill(
+        GlassShowcase(glass: glass, labelColor: _textColor),
       ),
-    );
-  }
+      PlaygroundPage.controls => _pageThatHoldsStill(
+        ControlsShowcase(labelColor: _textColor),
+      ),
+    },
+  );
+
+  Widget _pageToScroll(List<Widget> entries) => ListView(
+    // Every page starts from its top.
+    key: ValueKey(page),
+    padding: _padding,
+    children: [_Title(page: page, color: _textColor), ...entries],
+  );
+
+  /// A page with no list in it. On a screen too short for the whole of it,
+  /// the page is shown smaller instead of being scrolled.
+  Widget _pageThatHoldsStill(Widget showcase) => Padding(
+    padding: _padding,
+    child: LayoutBuilder(
+      builder:
+          (context, screen) => FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              width: screen.maxWidth,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _Title(page: page, color: _textColor),
+                  Padding(padding: _sideMargin, child: showcase),
+                ],
+              ),
+            ),
+          ),
+    ),
+  );
 }
 
 class _Title extends StatelessWidget {

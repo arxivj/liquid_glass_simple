@@ -94,22 +94,24 @@ void main() {
     await tester.pumpAndSettle();
     await _picture(tester, 'patterns');
 
-    // Kit, then a capsule under a finger.
-    await tester.tap(tab('Kit'));
+    // Glass, then a piece of it under a finger.
+    await tester.tap(tab('Glass'));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 1));
-    await _picture(tester, 'kit');
+    await _picture(tester, 'glass');
     finger = await tester.startGesture(
-      tester.getCenter(find.byIcon(Icons.mic_none_rounded)),
+      tester.getCenter(find.text('Wednesday')),
     );
     await tester.pump();
     await finger.moveBy(const Offset(40, 0));
     await _frames(tester, 30);
-    await _picture(tester, 'kit_held');
+    await _picture(tester, 'glass_held');
     await finger.up();
     await tester.pumpAndSettle();
 
-    // A slider thumb, held.
+    // Controls, then a slider thumb, held.
+    await tester.tap(tab('Controls'));
+    await tester.pumpAndSettle();
     final slider = tester.getRect(find.byType(LiquidGlassSlider));
     finger = await tester.startGesture(
       Offset(slider.left + slider.width * 0.6, slider.center.dy),
